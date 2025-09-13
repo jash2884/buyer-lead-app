@@ -1,0 +1,59 @@
+import { createClient } from "@/lib/supabase/server"
+import { redirect } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import CsvImportExport from "@/components/csv-import-export"
+import Link from "next/link"
+import { ArrowLeft, Users } from "lucide-react"
+
+export default async function ImportExportPage() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect("/auth/login")
+  }
+
+  return (
+    <div className="flex flex-col min-h-svh">
+      {/* Header */}
+      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container flex h-14 items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Users className="h-6 w-6 text-primary" />
+            <span className="font-bold text-xl">BuyerLeads</span>
+          </div>
+          <div className="flex items-center space-x-4">
+            <Button asChild variant="ghost">
+              <Link href="/dashboard">Dashboard</Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href="/buyers">All Buyers</Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 container py-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center space-x-4 mb-8">
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/buyers">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Buyers
+              </Link>
+            </Button>
+          </div>
+
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold tracking-tight">Import & Export</h1>
+            <p className="text-muted-foreground">Import buyer data from CSV files or export your existing data</p>
+          </div>
+
+          <CsvImportExport />
+        </div>
+      </main>
+    </div>
+  )
+}
